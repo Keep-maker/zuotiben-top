@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公众号：做题本最TOP</title>
+  <meta property="og:title" content="做题本链接网页" />
+  <meta property="og:image" content="assets/nocode-logo.png" />
+  <meta property="og:description" content="一句话，呈所想。作品使用 NoCode 生成。" />
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="assets/index.css">
+  <script>
+    window.NOCODE_ARTWORK_INFO = {
+      deployEnv: 'prod',
+      chatId: '9ajyyvxkshfh1nq6',
+      artworkDeployId: 'hjr2pw',
+      distributionMode: 'external'
+    };
+  </script>
+  
+<script>
+(() => {
+  const nativeFetch = window.fetch.bind(window);
+  const apiHost = 'db0gytxp6lr9ks.database.nocode.cn';
+  const tables = new Set(['feedback', 'materials', 'materials_2026', 'erratas_2026']);
+
+  const jsonResponse = (body, status = 200) =>
+    new Response(body, {
+      status,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
+
+  window.fetch = (input, init) => {
+    const requestUrl = typeof input === 'string' ? input : input.url;
+    let url;
+    try {
+      url = new URL(requestUrl, document.baseURI);
+    } catch {
+      return nativeFetch(input, init);
+    }
+
+    if (url.hostname !== apiHost) return nativeFetch(input, init);
+
+    const method = String(
+      init?.method || (typeof input === 'string' ? 'GET' : input.method) || 'GET'
+    ).toUpperCase();
+    const pathname = url.pathname;
+
+    if (method === 'GET' && pathname.startsWith('/rest/v1/')) {
+      const table = pathname.split('/').filter(Boolean).pop();
+      if (table && tables.has(table)) {
+        return nativeFetch(new URL('data/' + table + '.json', document.baseURI), init);
+      }
+      return Promise.resolve(jsonResponse('[]'));
+    }
+
+    if (method === 'POST' && pathname === '/rest/v1/rpc/increment') {
+      return Promise.resolve(jsonResponse('[]'));
+    }
+
+    if (
+      pathname.startsWith('/rest/v1/') ||
+      pathname.startsWith('/storage/v1/') ||
+      pathname.startsWith('/realtime/v1/')
+    ) {
+      return Promise.resolve(
+        jsonResponse(
+          JSON.stringify({ message: '该静态镜像为只读版本，不提供在线写入功能。' }),
+          403
+        )
+      );
+    }
+
+    return nativeFetch(input, init);
+  };
+})();
+</script>
+  <script type="module" src="assets/index.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>请启用 JavaScript 以浏览此页面。</noscript>
+</body>
+</html>
